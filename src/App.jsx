@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { usePokerState } from './hooks/usePokerState'
-import { CALENDARIO } from './data/seed'
+import { TEMPORADAS } from './data/seed'
 import TabEtapa from './components/TabEtapa'
 import TabRanking from './components/TabRanking'
 import TabHistorico from './components/TabHistorico'
@@ -11,14 +11,32 @@ import AdminBar from './components/AdminBar'
 import Login from './components/Login'
 import TabAcessos from './components/TabAcessos'
 
-function Topo() {
+const rotulo = (t) => `${t.num}ª Temporada · ${t.ano}`
+
+// Sem `onTrocar` (carregando ou na tela de login) mostra só o nome.
+function Topo({ temporada, onTrocar }) {
   return (
     <header className="topo">
       <div className="brand">
         <span className="suit">♠</span>
         <div>
           <h1>Ficha no Pano</h1>
-          <p>30ª Temporada</p>
+          {onTrocar ? (
+            <select
+              className="temporada-select"
+              aria-label="Temporada"
+              value={temporada.num}
+              onChange={(e) => onTrocar(Number(e.target.value))}
+            >
+              {TEMPORADAS.map((t) => (
+                <option key={t.num} value={t.num}>
+                  {rotulo(t)}{t.encerrada ? ' 🔒' : ''}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <p>{rotulo(temporada)}</p>
+          )}
         </div>
         <span className="suit red">♥</span>
       </div>
@@ -28,6 +46,7 @@ function Topo() {
 
 export default function App() {
   const {
+    temporada, setTemporadaNum,
     etapas, players, ranking, proximoNum, pagamentos,
     addEtapa, deleteEtapa, addPlayer,
     setPagamento, aplicarPagamentos,
@@ -38,6 +57,15 @@ export default function App() {
   const [tab, setTab] = useState('ranking')
   const [editandoNum, setEditandoNum] = useState(null)
 
+  const calendario = temporada.calendario
+  const podeEditar = isAdmin && !temporada.encerrada
+
+  function trocarTemporada(num) {
+    setTemporadaNum(num)
+    setEditandoNum(null)
+    if (tab === 'etapa') setTab('ranking')
+  }
+
   const etapaEdit = etapas.find((e) => e.num === editandoNum) ?? null
   const pendentes = solicitacoes.filter((s) => s.status === 'pendente').length
 
@@ -45,8 +73,8 @@ export default function App() {
     { id: 'ranking', label: 'Ranking' },
     { id: 'calendario', label: 'Calendário' },
     { id: 'mesafinal', label: 'Mesa Final' },
+    ...(podeEditar ? [{ id: 'etapa', label: 'Nova Etapa' }] : []),
     ...(isAdmin ? [
-      { id: 'etapa', label: 'Nova Etapa' },
       { id: 'acerto', label: 'Acerto' },
       { id: 'acessos', label: pendentes ? `Acessos (${pendentes})` : 'Acessos' },
     ] : []),
@@ -62,7 +90,7 @@ export default function App() {
   if (carregando) {
     return (
       <div className="app">
-        <Topo />
+        <Topo temporada={temporada} />
         <p className="portao-carregando">Carregando…</p>
       </div>
     )
@@ -73,7 +101,7 @@ export default function App() {
   if (!session || !autorizado) {
     return (
       <div className="app">
-        <Topo />
+        <Topo temporada={temporada} />
         <Login
           entrar={entrar}
           sair={sair}
@@ -88,7 +116,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Topo />
+      <Topo temporada={temporada} onTrocar={trocarTemporada} />
 
       <AdminBar
         isAdmin={isAdmin}
@@ -111,6 +139,11 @@ export default function App() {
       </nav>
 
       <main>
+        {temporada.encerrada && (
+          <p className="temporada-encerrada">
+            🔒 {rotulo(temporada)} encerrada. Somente consulta.
+          </p>
+        )}
         {tab === 'ranking' && (
           <TabRanking
             ranking={ranking}
@@ -121,17 +154,17 @@ export default function App() {
           />
         )}
         {tab === 'calendario' && (
-          <TabCalendario calendario={CALENDARIO} etapas={etapas} />
+          <TabCalendario calendario={calendario} etapas={etapas} />
         )}
         {tab === 'mesafinal' && (
-          <TabMesaFinal etapas={etapas} calendario={CALENDARIO} />
+          <TabMesaFinal etapas={etapas} calendario={calendario} />
         )}
-        {tab === 'etapa' && isAdmin && (
+        {tab === 'etapa' && podeEditar && (
           <TabEtapa
-            key={etapaEdit ? `edit-${etapaEdit.num}` : 'nova'}
+            key={`${temporada.num}-${etapaEdit ? etapaEdit.num : 'nova'}`}
             players={players}
             proximoNum={proximoNum}
-            calendario={CALENDARIO}
+            calendario={calendario}
             etapas={etapas}
             etapaEdit={etapaEdit}
             onCancelarEdicao={() => { setEditandoNum(null); setTab('historico') }}
@@ -145,6 +178,9 @@ export default function App() {
         )}
         {tab === 'acerto' && isAdmin && (
           <TabAcerto
+            key={temporada.num}
+            somenteLeitura={temporada.encerrada}
+            inicio={calendario[0].data}
             etapas={etapas}
             players={players}
             pagamentos={pagamentos}
@@ -167,7 +203,8 @@ export default function App() {
             etapas={etapas}
             onExcluir={deleteEtapa}
             onEditar={(n) => { setEditandoNum(n); setTab('etapa') }}
-            canEdit={isAdmin}
+            isAdmin={isAdmin}
+            canEdit={podeEditar}
             pix={me?.pix}
           />
         )}

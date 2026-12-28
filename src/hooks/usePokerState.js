@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { TEMPORADAS } from '../data/seed'
 import { calcularRanking } from '../lib/scoring'
 import { supabase } from '../lib/supabaseClient'
 import {
@@ -11,9 +12,11 @@ import {
 // devem sobrar no aparelho depois que a pessoa sai. O app sempre lê do banco.
 
 export function usePokerState() {
-  const [etapas, setEtapas] = useState([])
+  // O banco devolve todas as temporadas; as telas só recebem a escolhida.
+  const [temporadaNum, setTemporadaNum] = useState(TEMPORADAS[0].num)
+  const [todasEtapas, setEtapas] = useState([])
   const [players, setPlayers] = useState([])
-  const [pagamentos, setPagamentos] = useState([])
+  const [todosPagamentos, setPagamentos] = useState([])
   const [solicitacoes, setSolicitacoes] = useState([])
   const [autorizados, setAutorizados] = useState([])
   const [session, setSession] = useState(null)
@@ -22,6 +25,16 @@ export function usePokerState() {
   const [carregando, setCarregando] = useState(true)
   const [erroRede, setErroRede] = useState(false)
   const sessaoLida = useRef(false)
+
+  const temporada = TEMPORADAS.find((t) => t.num === temporadaNum)
+  const etapas = useMemo(
+    () => todasEtapas.filter((e) => e.temporada === temporadaNum),
+    [todasEtapas, temporadaNum],
+  )
+  const pagamentos = useMemo(
+    () => todosPagamentos.filter((p) => p.temporada === temporadaNum),
+    [todosPagamentos, temporadaNum],
+  )
 
   const autorizado = !!me
   const isAdmin = !!me?.admin
@@ -114,28 +127,34 @@ export function usePokerState() {
 
   const erroEscrita = (e) => {
     console.error(e)
-    alert('Não foi possível salvar. Você precisa estar logado como admin.')
+    alert('Não foi possível salvar. Você precisa estar logado como admin, e a temporada não pode estar encerrada.')
   }
 
-  const addEtapa = useCallback(async (etapa) => {
-    setEtapas((prev) => [...prev.filter((e) => e.num !== etapa.num), etapa])
+  const addEtapa = useCallback(async (dados) => {
+    const etapa = { ...dados, temporada: temporadaNum }
+    setEtapas((prev) => [
+      ...prev.filter((e) => !(e.temporada === temporadaNum && e.num === etapa.num)),
+      etapa,
+    ])
     try {
       await upsertEtapa(etapa)
     } catch (e) {
       erroEscrita(e)
       carregar()
     }
-  }, [carregar])
+  }, [carregar, temporadaNum])
 
   const deleteEtapa = useCallback(async (num) => {
-    setEtapas((prev) => prev.filter((e) => e.num !== num))
+    setEtapas((prev) => prev.filter(
+      (e) => !(e.temporada === temporadaNum && e.num === num),
+    ))
     try {
-      await removeEtapa(num)
+      await removeEtapa(temporadaNum, num)
     } catch (e) {
       erroEscrita(e)
       carregar()
     }
-  }, [carregar])
+  }, [carregar, temporadaNum])
 
   const addPlayer = useCallback(async (nome) => {
     const name = (nome || '').trim()
@@ -151,10 +170,11 @@ export function usePokerState() {
     return true
   }, [players, carregar])
 
-  const setPagamento = useCallback(async (p) => {
+  const setPagamento = useCallback(async (dados) => {
+    const p = { ...dados, temporada: temporadaNum }
     setPagamentos((prev) => {
       const resto = prev.filter(
-        (x) => !(x.etapaNum === p.etapaNum && x.player === p.player),
+        (x) => !(x.temporada === p.temporada && x.etapaNum === p.etapaNum && x.player === p.player),
       )
       return [...resto, p]
     })
@@ -164,16 +184,16 @@ export function usePokerState() {
       erroEscrita(e)
       carregar()
     }
-  }, [carregar])
+  }, [carregar, temporadaNum])
 
   const aplicarPagamentos = useCallback(async (lista) => {
     try {
-      await upsertPagamentos(lista)
+      await upsertPagamentos(lista.map((p) => ({ ...p, temporada: temporadaNum })))
       await carregar()
     } catch (e) {
       erroEscrita(e)
     }
-  }, [carregar])
+  }, [carregar, temporadaNum])
 
   // --- acessos (admin) ---
 
@@ -227,6 +247,7 @@ export function usePokerState() {
   const ranking = useMemo(() => calcularRanking(etapas), [etapas])
 
   return {
+    temporada, setTemporadaNum,
     etapas, players, ranking, proximoNum, pagamentos,
     addEtapa, deleteEtapa, addPlayer,
     setPagamento, aplicarPagamentos,

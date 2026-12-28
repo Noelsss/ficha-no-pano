@@ -54,7 +54,9 @@ function montarTextoWhatsapp(e, pix) {
   return L.join('\n')
 }
 
-function EtapaItem({ e, onExcluir, onEditar, canEdit, pix }) {
+// isAdmin vê o acerto e copia para o WhatsApp; canEdit também altera (falso em
+// temporada encerrada).
+function EtapaItem({ e, onExcluir, onEditar, isAdmin, canEdit, pix }) {
   const [verAcerto, setVerAcerto] = useState(false)
   const [copiado, setCopiado] = useState(false)
   const ehMF = e.num === 'MF'
@@ -87,7 +89,7 @@ function EtapaItem({ e, onExcluir, onEditar, canEdit, pix }) {
           <span className="etapa-data">{fmtData(e.data)}</span>
         </div>
         <div className="etapa-total">{fmt(ehMF ? e.poolEtapa : e.total)}</div>
-        {canEdit && (
+        {isAdmin && (
           <button
             className={`btn-copy ${copiado ? 'on' : ''}`}
             title="Copiar acerto para o WhatsApp"
@@ -153,7 +155,7 @@ function EtapaItem({ e, onExcluir, onEditar, canEdit, pix }) {
         </div>
       )}
 
-      {acerto && canEdit && (
+      {acerto && isAdmin && (
         <>
           <button className="link-acerto" onClick={() => setVerAcerto((v) => !v)}>
             {verAcerto ? '▾ ocultar acerto de contas' : '▸ ver acerto de contas'}
@@ -190,7 +192,7 @@ function EtapaItem({ e, onExcluir, onEditar, canEdit, pix }) {
   )
 }
 
-export default function TabHistorico({ etapas, onExcluir, onEditar, canEdit, pix }) {
+export default function TabHistorico({ etapas, onExcluir, onEditar, isAdmin, canEdit, pix }) {
   if (!etapas.length) {
     return (
       <div className="card">
@@ -207,7 +209,7 @@ export default function TabHistorico({ etapas, onExcluir, onEditar, canEdit, pix
     <div className="card">
       <h2>Histórico de Etapas</h2>
       {ordenadas.map((e) => (
-        <EtapaItem key={e.num} e={e} onExcluir={onExcluir} onEditar={onEditar} canEdit={canEdit} pix={pix} />
+        <EtapaItem key={e.num} e={e} onExcluir={onExcluir} onEditar={onEditar} isAdmin={isAdmin} canEdit={canEdit} pix={pix} />
       ))}
     </div>
   )

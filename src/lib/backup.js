@@ -1,7 +1,9 @@
 import { supabase } from './supabaseClient'
 
 // Tudo o que é dado do grupo. Tabela nova no schema entra aqui também.
-export const TABELAS = ['etapas', 'players', 'pagamentos', 'autorizados', 'solicitacoes']
+export const TABELAS = [
+  'temporadas', 'etapas', 'players', 'pagamentos', 'autorizados', 'solicitacoes',
+]
 
 // Lê as linhas cruas (não as convertidas do app), para o arquivo servir de
 // restauração. Diferente das leituras de db.js, aqui nenhum erro vira lista

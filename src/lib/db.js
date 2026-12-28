@@ -7,6 +7,7 @@ const numFromDb = (n) => (n === 'MF' ? 'MF' : Number(n))
 
 function rowToEtapa(r) {
   return {
+    temporada: r.temporada,
     num: numFromDb(r.num),
     data: r.data,
     sede: r.sede || '',
@@ -26,6 +27,7 @@ function rowToEtapa(r) {
 
 function etapaToRow(e) {
   return {
+    temporada: e.temporada,
     num: String(e.num),
     data: e.data,
     sede: e.sede || '',
@@ -73,8 +75,10 @@ export async function upsertEtapa(etapa) {
   if (error) throw error
 }
 
-export async function removeEtapa(num) {
-  const { error } = await supabase.from('etapas').delete().eq('num', String(num))
+export async function removeEtapa(temporada, num) {
+  const { error } = await supabase.from('etapas').delete()
+    .eq('temporada', temporada)
+    .eq('num', String(num))
   if (error) throw error
 }
 
@@ -87,6 +91,7 @@ export async function upsertPlayer(name) {
 
 function rowToPagamento(r) {
   return {
+    temporada: r.temporada,
     etapaNum: numFromDb(r.etapa_num),
     player: r.player,
     pago: r.pago,
@@ -98,6 +103,7 @@ function rowToPagamento(r) {
 
 function pagamentoToRow(p) {
   return {
+    temporada: p.temporada,
     etapa_num: String(p.etapaNum),
     player: p.player,
     pago: !!p.pago,

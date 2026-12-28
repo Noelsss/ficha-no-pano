@@ -758,6 +758,27 @@ button { font-family: inherit; cursor: pointer; }
   .brand h1 { font-size: 24px; }
 }
 
+/* Temporadas */
+.temporada-select {
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: var(--card);
+  color: var(--gold);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+}
+.temporada-encerrada {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: center;
+}
+.pago-toggle:disabled { cursor: default; }
+
 /* Aba Mesa Final */
 .regra-mf { padding-left: 18px; }
 .regra-mf li { margin: 4px 0; }

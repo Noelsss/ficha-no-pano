@@ -12,6 +12,7 @@ const fmtData = (iso) => {
 
 export default function TabAcerto({
   etapas, players, pagamentos, setPagamento, aplicarPagamentos,
+  somenteLeitura = false, inicio = '',
 }) {
   const [previa, setPrevia] = useState(null)
   const inputRef = useRef(null)
@@ -61,7 +62,8 @@ export default function TabAcerto({
     if (!file) return
     const reader = new FileReader()
     reader.onload = () => {
-      const trans = parseExtrato(String(reader.result))
+      // O extrato pode trazer acertos da temporada anterior, de mesmo valor.
+      const trans = parseExtrato(String(reader.result)).filter((t) => t.data >= inicio)
       setPrevia(conciliar({ etapas, transacoes: trans, players }))
     }
     reader.readAsText(file, 'utf-8')
@@ -77,7 +79,7 @@ export default function TabAcerto({
     <div className="card">
       <h2>Acerto de Contas</h2>
 
-      <div className="acerto-acoes">
+      {!somenteLeitura && <div className="acerto-acoes">
         <input
           ref={inputRef}
           type="file"
@@ -95,7 +97,7 @@ export default function TabAcerto({
         >
           ✅ Marcar tudo como pago
         </button>
-      </div>
+      </div>}
 
       {/* Prévia da conciliação */}
       {previa && (
@@ -162,7 +164,7 @@ export default function TabAcerto({
           <div key={num} className="acerto-etapa">
             <h3>
               Etapa #{num} <span className="badge">{quit}/{lista.length} quitados</span>
-              {quit < lista.length && (
+              {!somenteLeitura && quit < lista.length && (
                 <button
                   className="btn-ghost btn-mini"
                   onClick={() => quitar(lista, `a etapa #${num}`)}
@@ -187,6 +189,7 @@ export default function TabAcerto({
                         <td>
                           <button
                             className={`pago-toggle ${pago ? 'on' : ''}`}
+                            disabled={somenteLeitura}
                             onClick={() => togglePago(c)}
                           >
                             {pago ? '✅ pago' : '⬜ pendente'}

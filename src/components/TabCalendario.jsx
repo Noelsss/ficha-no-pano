@@ -48,7 +48,7 @@ export default function TabCalendario({ calendario, etapas }) {
               </div>
               <div className="cal-sede">
                 <span className="cal-sede-label">Sede</span>
-                <strong>{c.sede}</strong>
+                <strong>{c.sede || 'A definir'}</strong>
               </div>
               <div className="cal-status">
                 {feita ? '✅' : ehProxima ? '⏳' : '🗓️'}

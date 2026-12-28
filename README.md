@@ -1,4 +1,4 @@
-# ♠ Ficha no Pano — 30ª Temporada
+# ♠ Ficha no Pano
 
 App web para gerenciar o grupo de poker entre amigos: registra etapas, calcula
 premiação em tempo real, pontuação e ranking geral.
@@ -21,6 +21,19 @@ quem estiver na tabela `autorizados`. Não há modo de visualização público.
 | Posição | 1º | 2º | 3º | 4º | 5º | 6º | 7º | Demais |
 |---------|----|----|----|----|----|----|----|--------|
 | Pontos  | 10 | 8  | 6  | 5  | 4  | 3  | 2  | 1      |
+
+## Temporadas
+
+O seletor no topo troca a temporada; ranking, calendário, Mesa Final, acerto e
+histórico mostram só a escolhida. Temporada encerrada é somente consulta, e o
+bloqueio é do banco: um trigger recusa gravação até do admin.
+
+Para criar ou encerrar uma temporada, mexa nos dois lugares:
+
+1. `TEMPORADAS` em `src/data/seed.js` (ano, calendário, `encerrada`).
+2. Tabela `temporadas` no Supabase, pelo SQL Editor. Exemplo na virada:
+   `update temporadas set encerrada = true where num = 31;`
+   `insert into temporadas (num, ano) values (32, 2028);`
 
 ## Acesso e segurança
 
@@ -68,6 +81,7 @@ supabase/schema.sql         tabelas (projeto legado)
 supabase/fix-seguranca.sql  fecha acesso público num projeto já existente
 supabase/solicitacoes.sql   tabela de pedidos de acesso
 supabase/autorizar.sql      liberar alguém manualmente
+supabase/2026-12-28-temporadas.sql  separa as temporadas (rodar depois do schema)
 ```
 
 Para montar um projeto do zero, o arquivo `migrar-completo.sql` (gerado na
