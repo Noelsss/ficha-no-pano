@@ -29,7 +29,7 @@ export const TEMPORADAS = [
     ano: 2027,
     encerrada: false,
     calendario: [
-      { num: 1, data: '2027-01-28', sede: '' },
+      { num: 1, data: '2027-01-28', sede: 'Glauber' },
       { num: 2, data: '2027-02-25', sede: '' },
       { num: 3, data: '2027-03-18', sede: '', nota: 'Etapa Antecipada - Feriado' },
       { num: 4, data: '2027-04-29', sede: '' },
