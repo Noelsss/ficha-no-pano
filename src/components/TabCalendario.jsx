@@ -6,9 +6,6 @@ const fmtData = (iso) => {
   return `${d}/${m}/${y}`
 }
 
-const diaSemana = (iso) =>
-  new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long' })
-
 export default function TabCalendario({ calendario, etapas }) {
   const hoje = new Date().toISOString().slice(0, 10)
   const realizadas = new Set(etapas.map((e) => e.num))
@@ -43,8 +40,9 @@ export default function TabCalendario({ calendario, etapas }) {
                   {ehProxima && <span className="tag-prox">PRÓXIMA</span>}
                 </div>
                 <div className="cal-data">
-                  {fmtData(c.data)} · <span className="cap">{diaSemana(c.data)}</span>
+                  {fmtData(c.data)}
                 </div>
+                {c.nota && <div className="cal-nota">{c.nota}</div>}
               </div>
               <div className="cal-sede">
                 <span className="cal-sede-label">Sede</span>

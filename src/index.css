@@ -564,7 +564,7 @@ button { font-family: inherit; cursor: pointer; }
   letter-spacing: 0.5px;
 }
 .cal-data { color: var(--muted); font-size: 13px; margin-top: 2px; }
-.cal-data .cap { text-transform: capitalize; }
+.cal-nota { color: var(--gold); font-size: 12px; font-weight: 600; margin-top: 2px; }
 .cal-sede { text-align: right; }
 .cal-sede-label {
   display: block;

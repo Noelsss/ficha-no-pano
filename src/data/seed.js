@@ -22,6 +22,7 @@ export const REBUY = 70
 // Para encerrar ou criar uma temporada é preciso mexer nos dois lugares.
 //
 // Em `calendario`, a Mesa Final é a linha 'MF'; sede vazia = a definir.
+// As etapas são sempre na quinta-feira; `nota` é um aviso opcional exibido na etapa.
 export const TEMPORADAS = [
   {
     num: 31,
@@ -30,9 +31,9 @@ export const TEMPORADAS = [
     calendario: [
       { num: 1, data: '2027-01-28', sede: '' },
       { num: 2, data: '2027-02-25', sede: '' },
-      { num: 3, data: '2027-03-18', sede: '' },
+      { num: 3, data: '2027-03-18', sede: '', nota: 'Etapa Antecipada - Feriado' },
       { num: 4, data: '2027-04-29', sede: '' },
-      { num: 5, data: '2027-05-20', sede: '' },
+      { num: 5, data: '2027-05-20', sede: '', nota: 'Etapa Antecipada - Feriado' },
       { num: 6, data: '2027-06-24', sede: '' },
       { num: 7, data: '2027-07-29', sede: '' },
       { num: 8, data: '2027-08-26', sede: '' },
