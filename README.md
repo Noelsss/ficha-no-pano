@@ -74,6 +74,12 @@ Para montar um projeto do zero, o arquivo `migrar-completo.sql` (gerado na
 pasta de backup, fora deste repositório) faz tudo numa colada só e já nasce
 com o RLS fechado.
 
+## Backup
+
+O admin tem o botão **Baixar backup** no topo do app. Ele gera um `.json` com
+todas as tabelas do banco. O arquivo contém os pagamentos e e-mails do grupo:
+guarde fora deste repositório, que é público.
+
 ## Rodando localmente
 
 ```bash
